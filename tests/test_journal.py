@@ -1,11 +1,12 @@
 
-"""Tests de la gestion du journal."""
+"""Tests de la gestion du journal et des migrations."""
 
 from datetime import date
 
 import pytest
 
 from bullet_journal.entrees import Note, Tache
+from bullet_journal.exceptions import TransitionEtatInvalide
 from bullet_journal.journal import DailyLog, Journal, MonthlyLog
 
 
@@ -70,7 +71,7 @@ def test_filtrer_les_entrees_par_jour_et_par_mois():
 
 
 def test_migrer_une_entree_vers_un_autre_jour():
-    """La migration modifie la date de l'objet existant."""
+    """L'ancienne tâche est migrée et une nouvelle est créée."""
     journal = Journal()
     tache = Tache(
         "Réviser", "Python",
@@ -78,12 +79,16 @@ def test_migrer_une_entree_vers_un_autre_jour():
     )
     journal.ajouter(tache)
 
-    journal.migrer(tache.id, date(2026, 11, 20))
+    nouvelle = journal.migrer(tache.id, date(2026, 11, 20))
 
     assert journal.retrouver(tache.id) is tache
-    assert tache.date_log == date(2026, 11, 20)
-    assert journal.afficher_jour(date(2026, 11, 15)) == []
-    assert journal.afficher_jour(date(2026, 11, 20)) == [tache]
+    assert tache.date_log == date(2026, 11, 15)
+    assert tache.etat == "migree"
+    assert nouvelle.id != tache.id
+    assert nouvelle.etat == "a_faire"
+    assert nouvelle.date_log == date(2026, 11, 20)
+    assert journal.afficher_jour(date(2026, 11, 15)) == [tache]
+    assert journal.afficher_jour(date(2026, 11, 20)) == [nouvelle]
 
 
 def test_daily_log_et_monthly_log():
@@ -149,7 +154,93 @@ def test_dates_invalides_du_journal():
 
 def test_mois_invalide():
     """Le filtre mensuel refuse un mois en dehors de 1 à 12."""
+    with pytest.raises(ValueError):
+        Journal().afficher_mois(2026, 13)
+
+
+def test_migration_entre_deux_mois():
+    """Une tâche de novembre peut réapparaître en décembre."""
     journal = Journal()
+    tache = Tache(
+        "Réviser", "Python",
+        date_log=date(2026, 11, 30)
+    )
+    journal.ajouter(tache)
+
+    nouvelle = journal.migrer(tache.id, date(2026, 12, 1))
+
+    assert tache in journal.afficher_mois(2026, 11)
+    assert nouvelle in journal.afficher_mois(2026, 12)
+
+
+def test_migration_conserve_les_signifiants():
+    """La nouvelle tâche reprend les signifiants de l'ancienne."""
+    journal = Journal()
+    tache = Tache(
+        "Réviser", "Python",
+        date_log=date(2026, 11, 15)
+    )
+    tache.ajouter_signifiant("*")
+    journal.ajouter(tache)
+
+    nouvelle = journal.migrer(tache.id, date(2026, 11, 16))
+
+    assert nouvelle.signifiants == ["*"]
+    assert nouvelle.id != tache.id
+
+
+def test_migration_refuse_une_note():
+    """Une note ne peut pas être migrée comme une tâche."""
+    journal = Journal()
+    note = Note(
+        "Idée", "Python",
+        date_log=date(2026, 11, 15)
+    )
+    journal.ajouter(note)
+
+    with pytest.raises(TransitionEtatInvalide):
+        journal.migrer(note.id, date(2026, 11, 16))
+
+
+def test_migration_refuse_une_tache_terminee():
+    """Une tâche terminée ne peut pas être migrée."""
+    journal = Journal()
+    tache = Tache(
+        "Réviser", "Python",
+        date_log=date(2026, 11, 15)
+    )
+    tache.terminer()
+    journal.ajouter(tache)
+
+    with pytest.raises(TransitionEtatInvalide):
+        journal.migrer(tache.id, date(2026, 11, 16))
+
+    assert len(journal.afficher_jour(date(2026, 11, 16))) == 0
+
+
+def test_migration_refuse_une_date_passee():
+    """Une tâche ne peut pas être reportée dans le passé."""
+    journal = Journal()
+    tache = Tache(
+        "Réviser", "Python",
+        date_log=date(2026, 11, 15)
+    )
+    journal.ajouter(tache)
 
     with pytest.raises(ValueError):
-        journal.afficher_mois(2026, 13)
+        journal.migrer(tache.id, date(2026, 11, 14))
+
+    assert tache.etat == "a_faire"
+
+
+def test_migration_refuse_le_meme_jour():
+    """La tâche ne peut pas être migrée vers sa journée d'origine."""
+    journal = Journal()
+    tache = Tache(
+        "Réviser", "Python",
+        date_log=date(2026, 11, 15)
+    )
+    journal.ajouter(tache)
+
+    with pytest.raises(ValueError):
+        journal.migrer(tache.id, date(2026, 11, 15))
