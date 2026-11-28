@@ -133,6 +133,14 @@ python -m pydocstyle --convention=google bullet_journal
 
 Ces vérifications sont également intégrées au pipeline GitHub Actions.
 
+## Fichiers de logs
+
+La bibliothèque utilise le module logging pour
+enregistrer les actions et les erreurs.
+
+Des fichiers d'exemple sont disponibles dans
+le dossier `exemples_logs` :
+
 ## Organisation du projet
 
 Le code est organisé en plusieurs modules afin de séparer les responsabilités : gestion des entrées, organisation du journal, affichage, exceptions et tests.
@@ -140,6 +148,24 @@ Le code est organisé en plusieurs modules afin de séparer les responsabilités
 Le projet utilise la programmation orientée objet, notamment les classes, l'héritage, les classes abstraites et l'encapsulation.
 
 L'architecture détaillée et des exemples d'utilisation sont présentés dans le guide d'utilisation.
+
+
+
+## Documentation Sphinx
+
+La documentation des classes et des méthodes est générée
+automatiquement avec Sphinx.
+
+Pour la générer :
+
+```bash
+python -m sphinx -b html docs docs/_build/html
+```
+
+La documentation est ensuite consultable dans
+`docs/_build/html/index.html`.
+
+
 
 ## Équipe du projet
 
