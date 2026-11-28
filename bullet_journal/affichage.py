@@ -3,14 +3,13 @@
 # On importe date pour manipuler les dates
 from datetime import date
 
-# On utilise les classes 
+# On utilise les classes
 from bullet_journal.entrees import Entree, Tache
 from bullet_journal.journal import Journal
 
 
 def afficher_entree(entree: Entree) -> str:
     """Retourne le symbole, les signifiants et le nom d'une entrée."""
-
     # On recupere les signifiants de l'entree
     symboles = " ".join(entree.signifiants)
 
@@ -24,7 +23,6 @@ def afficher_entree(entree: Entree) -> str:
 
 def afficher_entrees(entrees: list[Entree]) -> str:
     """Retourne l'affichage de plusieurs entrées."""
-
     # Liste vide pour stocker les lignes a afficher
     lignes = []
 
@@ -38,8 +36,7 @@ def afficher_entrees(entrees: list[Entree]) -> str:
 
 def afficher_journal_jour(journal: Journal, jour: date) -> str:
     """Retourne les entrées d'une journée."""
-
-    # On recupere les entrees du jour 
+    # On recupere les entrees du jour
     entrees = journal.afficher_jour(jour)
 
     # On prepare le titre avec la date au format: jour/mois/annee
@@ -55,7 +52,6 @@ def afficher_journal_jour(journal: Journal, jour: date) -> str:
 
 def afficher_journal_mois(journal: Journal, annee: int, mois: int) -> str:
     """Retourne les entrées d'un mois."""
-
     # On recupere les entrees du mois
     entrees = journal.afficher_mois(annee, mois)
 
@@ -72,7 +68,6 @@ def afficher_journal_mois(journal: Journal, annee: int, mois: int) -> str:
 
 def afficher_taches_en_cours(entrees: list[Entree]) -> str:
     """Retourne uniquement les tâches qui restent à faire."""
-
     # On cree une liste vide pour les taches a faire
     taches = []
 

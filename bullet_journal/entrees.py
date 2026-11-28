@@ -18,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 class Entree(ABC):
     """Classe mère commune aux tâches, événements et notes."""
-
     def __init__(
         self,
         nom: str,
@@ -26,7 +25,6 @@ class Entree(ABC):
         date_log: date | None = None
     ) -> None:
         """Initialise les informations communes d'une entrée."""
-
         if not isinstance(nom, str) or not nom.strip():
             raise NomInvalide("Le nom ne peut pas être vide.")
 
@@ -45,7 +43,6 @@ class Entree(ABC):
 
     def ajouter_signifiant(self, signifiant: str) -> None:
         """Ajoute un signifiant de priorité ou d'idée."""
-
         if signifiant not in ("*", "!"):
             raise ValueError("Signifiant invalide.")
 
@@ -60,7 +57,6 @@ class Entree(ABC):
 
 class Tache(Entree):
     """Représente une tâche du Bullet Journal."""
-
     def __init__(
         self,
         nom: str,
@@ -68,7 +64,6 @@ class Tache(Entree):
         date_log: date | None = None
     ) -> None:
         """Crée une tâche avec l'état à faire."""
-
         super().__init__(nom, description, date_log)
         self._etat = "a_faire"
 
@@ -79,7 +74,6 @@ class Tache(Entree):
 
     def _changer_etat(self, nouvel_etat: str) -> None:
         """Change l'état si la tâche est encore à faire."""
-
         if self._etat != "a_faire":
             logger.error(
                 "Changement d'état interdit pour la tâche %s",
@@ -114,7 +108,6 @@ class Tache(Entree):
 
     def symbole(self) -> str:
         """Retourne le symbole selon l'état de la tâche."""
-
         symboles = {
             "a_faire": "•",
             "terminee": "×",
@@ -128,7 +121,6 @@ class Tache(Entree):
 
 class Evenement(Entree):
     """Représente un événement du Bullet Journal."""
-
     def __init__(
         self,
         nom: str,
@@ -138,7 +130,6 @@ class Evenement(Entree):
         date_log: date | None = None
     ) -> None:
         """Crée un événement avec une date et une heure facultative."""
-
         if not isinstance(date_evenement, date):
             raise DateInvalide("La date de l'événement est invalide.")
 
@@ -159,7 +150,6 @@ class Evenement(Entree):
 
 class Note(Entree):
     """Représente une note du Bullet Journal."""
-
     def symbole(self) -> str:
         """Retourne le symbole d'une note."""
         return "–"
