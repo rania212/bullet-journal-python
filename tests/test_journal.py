@@ -244,3 +244,81 @@ def test_migration_refuse_le_meme_jour():
 
     with pytest.raises(ValueError):
         journal.migrer(tache.id, date(2026, 11, 15))
+
+def test_deux_taches_avec_le_meme_nom():
+    """Deux tâches de même nom ont des identifiants différents."""
+    journal = Journal()
+    jour = date(2026, 12, 3)
+
+    tache1 = Tache("Réviser Python", "Chapitre 1", jour)
+    tache2 = Tache("Réviser Python", "Chapitre 2", jour)
+
+    journal.ajouter(tache1)
+    journal.ajouter(tache2)
+
+    assert tache1.id != tache2.id
+    assert len(journal.afficher_jour(jour)) == 2
+
+
+def test_migrations_successives():
+    """Une tâche peut être migrée plusieurs fois."""
+    journal = Journal()
+
+    tache = Tache("Faire le projet", "Python", date(2026, 12, 3))
+    journal.ajouter(tache)
+
+    deuxieme = journal.migrer(tache.id, date(2026, 12, 4))
+    troisieme = journal.migrer(deuxieme.id, date(2026, 12, 5))
+
+    assert tache.etat == "migree"
+    assert deuxieme.etat == "migree"
+    assert troisieme.etat == "a_faire"
+
+    assert len(journal.afficher_jour(date(2026, 12, 3))) == 1
+    assert len(journal.afficher_jour(date(2026, 12, 4))) == 1
+    assert len(journal.afficher_jour(date(2026, 12, 5))) == 1
+
+
+def test_suppression_apres_migration():
+    """Supprimer l'ancienne tâche ne supprime pas la nouvelle."""
+    journal = Journal()
+
+    tache = Tache("Réviser", "Python", date(2026, 12, 3))
+    journal.ajouter(tache)
+
+    nouvelle = journal.migrer(tache.id, date(2026, 12, 4))
+    journal.supprimer(tache.id)
+
+    assert journal.retrouver(nouvelle.id) is nouvelle
+    assert len(journal.afficher_jour(date(2026, 12, 3))) == 0
+
+
+def test_impossible_de_migrer_une_tache_abandonnee():
+    """Une tâche abandonnée ne peut pas être migrée."""
+    journal = Journal()
+
+    tache = Tache("Ancien projet", "Python", date(2026, 12, 3))
+    journal.ajouter(tache)
+    tache.abandonner()
+
+    with pytest.raises(TransitionEtatInvalide):
+        journal.migrer(tache.id, date(2026, 12, 4))
+
+    assert len(journal.afficher_jour(date(2026, 12, 4))) == 0
+
+
+def test_migration_avec_plusieurs_signifiants():
+    """Une migration conserve les deux signifiants."""
+    journal = Journal()
+
+    tache = Tache("Projet urgent", "Python", date(2026, 12, 3))
+    tache.ajouter_signifiant("*")
+    tache.ajouter_signifiant("!")
+
+    journal.ajouter(tache)
+
+    nouvelle = journal.migrer(tache.id, date(2026, 12, 4))
+
+    assert "*" in nouvelle.signifiants
+    assert "!" in nouvelle.signifiants
+    assert len(nouvelle.signifiants) == 2
