@@ -171,4 +171,4 @@ La documentation est ensuite consultable dans
 
 - **BOUSFIHA Rania**
 - **HALIL Kenza**
-- **HIDAYA**
+- **NALOUFI Hidaya**
