@@ -245,6 +245,7 @@ def test_migration_refuse_le_meme_jour():
     with pytest.raises(ValueError):
         journal.migrer(tache.id, date(2026, 11, 15))
 
+
 def test_deux_taches_avec_le_meme_nom():
     """Deux tâches de même nom ont des identifiants différents."""
     journal = Journal()
